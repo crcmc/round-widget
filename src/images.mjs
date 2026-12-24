@@ -51,7 +51,7 @@ const badge = c => {
 const X = 166, R = 299;
 const boxes = c => {
   const off = won(c.off), price = won(c.price), rate = `${Number(c.rate)}%`, mid = (X + R) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="${X}" width="${R - X}" height="61" rx="8" fill="#fff"/><rect x="${X + 1}" y="68" width="${R - X - 2}" height="31" rx="8" fill="none" stroke="#999" stroke-width="2"/>${line('당첨 시 할인', X + 8, 21, 14, '#000', 'start', -.4)}${line(rate, R - 7, 22, size(rate, 19, 42), '#000', 'end', -.4)}${line(off, mid, 53, size(off, 30, 126), '#000', 'middle', -.8)}${line('판매가', X + 8, 89, 12, '#bbb', 'start', -.4)}${line(price, R - 7, 91, size(price, 19, 84), '#fff', 'end', -.5)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="${X}" width="${R - X}" height="61" rx="8" fill="#fff"/><rect x="${X + 1}" y="68" width="${R - X - 2}" height="31" rx="8" fill="none" stroke="#999" stroke-width="2"/>${line('당첨 시 할인', X + 8, 21, 14, '#000', 'start', -.4)}${line(rate, R - 7, 22, size(rate, 19, 42), '#000', 'end', -.4)}${line(off, mid, 53, size(off, 30, 126), '#000', 'middle', -.8)}${line('판매가', X + 8, 89, 12, '#bbb', 'start', -.4)}${line(price, R - 7, 91, size(price, 19, 78), '#fff', 'end', -.5)}</svg>`;
 };
 const strip = async (c, cut, priced) => {
   const layers = [];
