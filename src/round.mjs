@@ -81,7 +81,7 @@ export function texts(info, history, prizes, now) {
   const mine = r && prizes?.round === n ? prizes : null;
   const p = ((r && prizes?.prizes) || []).slice(0, 2).map(s => fit([String(s)], 194));
   const nextOk = info.next && kst(info.next) > now;
-  return {
+  const t = {
     status: r ? `위클리카 ${n}회차 ${label}` : '진행 중인 회차 없음',
     car: info.car ? fit([`${info.car.maker} ${info.car.model} ${info.car.trim}`.trim(), `${info.car.maker} ${info.car.model}`, info.car.model], 226) : '',
     deadline: !r ? '' : info.code === 'UPCOMING' ? `응모 시작 ${full(r.start)}` : `응모 마감 ${full(r.end)}`,
@@ -90,7 +90,14 @@ export function texts(info, history, prizes, now) {
     prize1: p[0] ?? '', prize2: p[1] ?? '',
     asOf: `${a.date} ${a.time} 기준`,
   };
+  // 0.4.1 펼친 화면용. 카드에는 경품 그림이 있으므로 폭죽은 gift1, gift2에만 붙인다.
+  [t.gift1, t.gift2] = [t.prize1, t.prize2].map(s => s && `🎉 ${s}`);
+  // 일정은 회차가 겹쳐도 항상 날짜순으로 보여 준다.
+  const days = [[t.deadline, r && (info.code === 'UPCOMING' ? r.start : r.end)], [t.next, info.next], [t.announce, history[shown]]];
+  const lines = days.filter(d => d[0]).sort((x, y) => kst(x[1]) - kst(y[1])).map(d => d[0]);
+  for (const i of [0, 1, 2]) t[`line${i + 1}`] = lines[i] ?? '';
+  return t;
 }
 
 // 이미지를 다시 만들어야 하는지 판단하는 값
-export const imageKey = (info, t) => JSON.stringify([info.car?.photo ?? null, info.car?.rate ?? null, info.car?.price ?? null, info.car?.off ?? null, 'v7', t.prize1, t.prize2]);
+export const imageKey = (info, t) => JSON.stringify([info.car?.photo ?? null, info.car?.rate ?? null, info.car?.price ?? null, info.car?.off ?? null, 'v8', t.prize1, t.prize2]);

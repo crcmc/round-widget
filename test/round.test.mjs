@@ -36,3 +36,16 @@ test('긴 문구도 칸을 넘지 않는다', () => {
   assert.ok(width(t.car) <= 226, t.car); assert.ok(width(t.prize1) <= 194, t.prize1); assert.ok(Object.values(t).every(v => Buffer.byteLength(v) <= 512));
 });
 test('시각만 바뀌면 이미지를 다시 만들지 않는다', () => { const i = parsePage(page(data('OPEN', 4))); const a = texts(i, {}, P, at('2026-12-24T10:00:00')), b = texts(i, {}, P, at('2026-12-24T11:00:00')); assert.equal(imageKey(i, a), imageKey(i, b)); assert.notEqual(a.asOf, b.asOf); });
+test('폭죽은 펼친 화면 문구에만 붙고, 없는 경품에는 붙지 않는다', () => {
+  const i = parsePage(page(data('OPEN', 4))), now = at('2026-12-24T10:00:00');
+  let t = texts(i, remember({}, i, now), P, now); assert.deepEqual([t.prize1, t.prize2], P.prizes); assert.deepEqual([t.gift1, t.gift2], P.prizes.map(p => '🎉 ' + p));
+  t = texts(i, {}, { round: 4, prizes: ['상품권'] }, now); assert.equal(t.gift2, '');
+});
+test('일정은 회차가 겹쳐도 날짜순이다', () => {
+  const lines = t => [t.line1, t.line2, t.line3];
+  let i = parsePage(page(data('OPEN', 4, '2026-12-28T00:00:00'))), now = at('2026-12-24T10:00:00');
+  assert.deepEqual(lines(texts(i, remember({}, i, now), P, now)), ['응모 마감 12.27(일) 23:59', '다음 12.28(월) 스포티지', '4회차 발표 12.30(수) 14:00']);
+  i = parsePage(page(data('OPEN', 5, '2027-01-11T00:00:00'))); now = at('2026-12-28T01:00:00');
+  assert.deepEqual(lines(texts(i, remember({ 4: '2026-12-30T14:00:00' }, i, now), P, now)), ['4회차 발표 12.30(수) 14:00', '응모 마감 1.10(일) 23:59', '다음 1.11(월) 00:00']);
+  i = parsePage(page(data(null, 0))); assert.deepEqual(lines(texts(i, {}, P, now)), ['', '', '']);
+});
