@@ -79,7 +79,7 @@ export function texts(info, history, prizes, now) {
   const waiting = Object.keys(history).map(Number).sort((x, y) => x - y).filter(k => kst(history[k]) > now);
   const shown = waiting[0] ?? n;
   const mine = r && prizes?.round === n ? prizes : null;
-  const p = (mine?.prizes ?? []).slice(0, 2).map(s => fit([String(s)], 220));
+  const p = ((r && prizes?.prizes) || []).slice(0, 2).map(s => fit([String(s)], 220));
   const nextOk = info.next && kst(info.next) > now;
   return {
     status: r ? `위클리카 ${n}회차 ${label}` : '진행 중인 회차 없음',
@@ -93,4 +93,4 @@ export function texts(info, history, prizes, now) {
 }
 
 // 이미지를 다시 만들어야 하는지 판단하는 값
-export const imageKey = (info, t) => JSON.stringify([info.car?.photo ?? null, info.car?.rate ?? null, info.car?.price ?? null, info.car?.off ?? null, 'v4', !!t.prize1, !!t.prize2]);
+export const imageKey = (info, t) => JSON.stringify([info.car?.photo ?? null, info.car?.rate ?? null, info.car?.price ?? null, info.car?.off ?? null, 'v5', t.prize1, t.prize2]);

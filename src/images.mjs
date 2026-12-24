@@ -19,8 +19,8 @@ export async function cutout(url, out) {
 }
 
 // 흰 차는 어둡게, 검은 차는 밝게 맞춰 윤곽이 보이게 한다.
-export async function car(file) {
-  const { data, info } = await sharp(file).ensureAlpha().resize(200, 100, { fit: 'contain', background: '#0000' }).raw().toBuffer({ resolveWithObject: true });
+export async function car(file, W = 200) {
+  const { data, info } = await sharp(file).ensureAlpha().resize(W, 100, { fit: 'contain', background: '#0000' }).raw().toBuffer({ resolveWithObject: true });
   const px = info.width * info.height, L = new Float64Array(px), seen = [];
   for (let i = 0; i < px; i++) {
     const [r, g, b, a] = data.subarray(i * 4, i * 4 + 4);
@@ -35,7 +35,7 @@ export async function car(file) {
   const g = Math.min(2.2, Math.max(.5, Math.log(.36) / Math.log(Math.min(.95, Math.max(.05, mean)))));
   const out = Buffer.alloc(px);
   for (let i = 0; i < px; i++) out[i] = Math.round(235 * norm(L[i]) ** g * data[i * 4 + 3] / 255);
-  return sharp(out, { raw: { width: 200, height: 100, channels: 1 } }).sharpen({ sigma: .7 }).png().toBuffer();
+  return sharp(out, { raw: { width: W, height: 100, channels: 1 } }).sharpen({ sigma: .7 }).png().toBuffer();
 }
 
 const won = n => Number(n).toLocaleString('en-US') + '만원';
@@ -46,13 +46,37 @@ const badge = c => {
   const off = won(c.off), price = won(c.price), rate = `${Number(c.rate)}%`;
   return png(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="1" y="1" width="98" height="98" rx="8" fill="none" stroke="#777" stroke-width="2"/><path d="M9 1H91a8 8 0 0 1 8 8V62H1V9a8 8 0 0 1 8-8Z" fill="#fff"/>${line('당첨 시 할인', 5, 21, 12, '#000', 'start', -.6)}${line(rate, 96, 21, size(rate, 15, 32), '#000', 'end', -.4)}${line(off, 50, 51, size(off, 25, 98), '#000', 'middle', -.8)}${line(price, 50, 88, size(price, 20, 88), '#fff')}</svg>`));
 };
+// 0.4.0 화면: 차량과 가격 박스를 300×100 그림 하나로 그린 뒤 세 조각으로 나눈다.
+// 위 흰 박스는 할인, 아래 테두리 박스는 판매가. 사이를 띄워 구분한다.
+const X = 166, R = 299;
+const boxes = c => {
+  const off = won(c.off), price = won(c.price), rate = `${Number(c.rate)}%`, mid = (X + R) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="${X}" width="${R - X}" height="61" rx="8" fill="#fff"/><rect x="${X + 1}" y="68" width="${R - X - 2}" height="31" rx="8" fill="none" stroke="#999" stroke-width="2"/>${line('당첨 시 할인', X + 8, 21, 14, '#000', 'start', -.4)}${line(rate, R - 7, 22, size(rate, 19, 42), '#000', 'end', -.4)}${line(off, mid, 53, size(off, 30, 126), '#000', 'middle', -.8)}${line('판매가', X + 8, 89, 12, '#bbb', 'start', -.4)}${line(price, R - 7, 91, size(price, 19, 84), '#fff', 'end', -.5)}</svg>`;
+};
+const strip = async (c, cut, priced) => {
+  const layers = [];
+  if (cut) layers.push({ input: await car(cut, 158), left: 0, top: 0 });
+  if (priced) layers.push({ input: await png(Buffer.from(boxes(c))), left: 0, top: 0, blend: 'lighten' });
+  const all = await sharp({ create: { width: 300, height: 100, channels: 3, background: '#000' } }).composite(layers).png().toBuffer();
+  return Promise.all([0, 100, 200].map(left => sharp(all).extract({ left, top: 0, width: 100, height: 100 }).png().toBuffer().then(png)));
+};
+
 const gift = y => `<g transform="translate(3 ${y})" fill="#fff"><path d="M0 7H22V12H0Z"/><path d="M2 14H20V26H2Z"/><path d="M11 7C2 6 4-1 8 2 10 3 11 5 11 7 11 5 12 3 14 2 18-1 20 6 11 7Z" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 7H12V26H10Z" fill="#000"/></g>`;
-const gifts = (a, b) => png(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="60"><rect width="28" height="60"/>${a ? gift(1) : ''}${b ? gift(31) : ''}</svg>`));
+const icons = { 올리브영: 'oliveyoung', 스타벅스: 'coffee' };
+export const iconOf = p => Object.keys(icons).find(k => p?.startsWith(k)) ?? (p ? 'gift' : '');
+// 경품 그림. 등록된 그림이 없는 경품은 선물 상자로 표시한다.
+const gifts = async (...ps) => {
+  const kinds = ps.map(iconOf), box = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="60">${kinds.map((k, i) => k === 'gift' ? gift(1 + 30 * i) : '').join('')}</svg>`;
+  const art = kinds.flatMap((k, i) => icons[k] ? [{ input: new URL(`icons/${icons[k]}.png`, import.meta.url).pathname, left: 0, top: 1 + 30 * i }] : []);
+  return png(await sharp({ create: { width: 28, height: 60, channels: 3, background: '#000' } }).composite([{ input: Buffer.from(box) }, ...art]).png().toBuffer());
+};
 
 export async function make(info, t, cutFile) {
   const c = info.car, whole = c && cutFile && existsSync(cutFile) ? await car(cutFile) : null;
   const half = left => whole ? sharp(whole).extract({ left, top: 0, width: 100, height: 100 }).png().toBuffer().then(png) : blank(100, 100);
   const priced = c && Number.isFinite(c.rate) && Number.isFinite(c.price) && Number.isFinite(c.off);
-  const all = { carL: await half(0), carR: await half(100), badge: priced ? await badge(c) : await blank(100, 100), gifts: await gifts(!!t.prize1, !!t.prize2) };
+  const all = { carL: await half(0), carR: await half(100), badge: priced ? await badge(c) : await blank(100, 100), gifts: await gifts(t.prize1, t.prize2) };
+  // carL, carR, badge는 0.3.0용이다. 0.4.0은 view1~3을 쓴다.
+  [all.view1, all.view2, all.view3] = await strip(c, whole && cutFile, priced);
   return Object.fromEntries(Object.entries(all).map(([k, b]) => [k, b.toString('base64')]));
 }

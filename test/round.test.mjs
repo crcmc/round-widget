@@ -18,7 +18,7 @@ test('5회차가 시작돼도 4회차 발표를 먼저 보여주고, 발표 후 
   now = at('2026-12-30T14:07:00'); h = remember(h, i, now); t = texts(i, h, P, now);
   assert.equal(t.announce, '5회차 발표 1.13(수) 14:00'); assert.deepEqual(Object.keys(h), ['5']);
 });
-test('회차가 다르면 지난 경품과 다음 차량을 비운다', () => { const i = parsePage(page(data('OPEN', 5, '2027-01-11T00:00:00'))), now = at('2026-12-28T01:00:00'); const t = texts(i, remember({}, i, now), P, now); assert.equal(t.prize1 + t.prize2, ''); assert.equal(t.next, '다음 1.11(월) 00:00'); });
+test('회차가 바뀌면 경품은 이어서 보여주고 다음 차량은 비운다', () => { const i = parsePage(page(data('OPEN', 5, '2027-01-11T00:00:00'))), now = at('2026-12-28T01:00:00'); const t = texts(i, remember({}, i, now), P, now); assert.deepEqual([t.prize1, t.prize2], P.prizes); assert.equal(texts({ ...i, round: null, code: null }, {}, P, now).prize1, ''); assert.equal(t.next, '다음 1.11(월) 00:00'); });
 test('마감, 공개 예정, 회차 없음', () => {
   const now = at('2026-12-28T00:00:30');
   let i = parsePage(page(data('CLOSED', 4))); assert.equal(texts(i, remember({}, i, now), P, now).status, '위클리카 4회차 응모 마감');

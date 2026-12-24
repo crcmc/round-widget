@@ -37,6 +37,6 @@ if (process.argv[2] === 'check') {
   const next = JSON.stringify({ history, key, photo, cut }, null, 2) + '\n';
   if (!existsSync('state.json') || readFileSync('state.json', 'utf8') !== next) writeFileSync('state.json', next);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `new_photo=${!!photo && photo !== state.photo}\n`);
-  if (prizes?.round !== info.round?.number && info.round) console.log(`::warning::${info.round.number}회차 경품이 입력되지 않았습니다. prizes.json을 수정해 주세요.`);
+  if (prizes?.round !== info.round?.number && info.round) console.log(`::warning::${info.round.number}회차 입력이 없어 이전 경품을 그대로 표시하고 다음 차량명은 숨깁니다. 바뀌었다면 prizes.json을 수정해 주세요.`);
   console.log(t, body.length + '바이트');
 }
