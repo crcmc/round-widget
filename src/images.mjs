@@ -67,7 +67,7 @@ export const iconOf = p => Object.keys(icons).find(k => p?.startsWith(k)) ?? (p 
 // 경품 그림. 등록된 그림이 없는 경품은 선물 상자로 표시한다.
 const gifts = async (...ps) => {
   const kinds = ps.map(iconOf), box = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="60">${kinds.map((k, i) => k === 'gift' ? gift(1 + 30 * i) : '').join('')}</svg>`;
-  const art = kinds.flatMap((k, i) => icons[k] ? [{ input: new URL(`icons/${icons[k]}.png`, import.meta.url).pathname, left: 0, top: 1 + 30 * i }] : []);
+  const art = kinds.flatMap((k, i) => icons[k] ? [{ input: new URL(`prizes/${icons[k]}.png`, import.meta.url).pathname, left: 0, top: 1 + 30 * i }] : []);
   return png(await sharp({ create: { width: 28, height: 60, channels: 3, background: '#000' } }).composite([{ input: Buffer.from(box) }, ...art]).png().toBuffer());
 };
 
