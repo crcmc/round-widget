@@ -33,6 +33,6 @@ test('구조가 바뀌거나 값이 이상하면 멈춘다', () => {
 test('긴 문구도 칸을 넘지 않는다', () => {
   const i = parsePage(page(data('OPEN', 12))); i.car = { ...i.car, maker: '메르세데스-벤츠', model: 'E클래스 W214 카브리올레 스페셜', trim: '익스클루시브' };
   const t = texts(i, { 12: '2027-01-13T14:00:00' }, { round: 12, prizes: ['아주 길고 긴 이름의 백화점 상품권 100만원 20명'] }, at('2026-12-28T01:00:00'));
-  assert.ok(width(t.car) <= 256, t.car); assert.ok(width(t.prize1) <= 220, t.prize1); assert.ok(Object.values(t).every(v => Buffer.byteLength(v) <= 512));
+  assert.ok(width(t.car) <= 232, t.car); assert.ok(width(t.prize1) <= 196, t.prize1); assert.ok(Object.values(t).every(v => Buffer.byteLength(v) <= 512));
 });
 test('시각만 바뀌면 이미지를 다시 만들지 않는다', () => { const i = parsePage(page(data('OPEN', 4))); const a = texts(i, {}, P, at('2026-12-24T10:00:00')), b = texts(i, {}, P, at('2026-12-24T11:00:00')); assert.equal(imageKey(i, a), imageKey(i, b)); assert.notEqual(a.asOf, b.asOf); });

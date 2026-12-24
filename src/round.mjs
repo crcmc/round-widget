@@ -79,14 +79,14 @@ export function texts(info, history, prizes, now) {
   const waiting = Object.keys(history).map(Number).sort((x, y) => x - y).filter(k => kst(history[k]) > now);
   const shown = waiting[0] ?? n;
   const mine = r && prizes?.round === n ? prizes : null;
-  const p = ((r && prizes?.prizes) || []).slice(0, 2).map(s => fit([String(s)], 220));
+  const p = ((r && prizes?.prizes) || []).slice(0, 2).map(s => fit([String(s)], 196));
   const nextOk = info.next && kst(info.next) > now;
   return {
     status: r ? `위클리카 ${n}회차 ${label}` : '진행 중인 회차 없음',
-    car: info.car ? fit([`${info.car.maker} ${info.car.model} ${info.car.trim}`.trim(), `${info.car.maker} ${info.car.model}`, info.car.model], 256) : '',
+    car: info.car ? fit([`${info.car.maker} ${info.car.model} ${info.car.trim}`.trim(), `${info.car.maker} ${info.car.model}`, info.car.model], 232) : '',
     deadline: !r ? '' : info.code === 'UPCOMING' ? `응모 시작 ${full(r.start)}` : `응모 마감 ${full(r.end)}`,
     announce: shown && history[shown] ? `${shown}회차 발표 ${full(history[shown])}` : '',
-    next: nextOk ? (mine?.nextCar ? fit([`다음 ${full(info.next).slice(0, -6)} ${mine.nextCar}`, `다음 ${full(info.next)}`], 248) : `다음 ${full(info.next)}`) : '',
+    next: nextOk ? (mine?.nextCar ? fit([`다음 ${full(info.next).slice(0, -6)} ${mine.nextCar}`, `다음 ${full(info.next)}`], 232) : `다음 ${full(info.next)}`) : '',
     prize1: p[0] ?? '', prize2: p[1] ?? '',
     asOf: `${a.date} ${a.time} 기준`,
   };
