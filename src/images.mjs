@@ -48,15 +48,16 @@ const badge = c => {
 };
 // 0.4.0 화면: 차량과 가격 박스를 300×100 그림 하나로 그린 뒤 세 조각으로 나눈다.
 // 위 흰 박스는 할인, 아래 테두리 박스는 판매가. 사이를 띄워 구분한다.
-const X = 166, R = 299;
-const boxes = c => {
+// 카드는 차량을, 펼친 화면은 박스를 더 크게 쓴다.
+const R = 299, CARD = 158, WIDE = 146;
+const boxes = (c, X) => {
   const off = won(c.off), price = won(c.price), rate = `${Number(c.rate)}%`, mid = (X + R) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="${X}" width="${R - X}" height="61" rx="8" fill="#fff"/><rect x="${X + 1}" y="68" width="${R - X - 2}" height="31" rx="8" fill="none" stroke="#999" stroke-width="2"/>${line('당첨 시 할인', X + 8, 21, 14, '#000', 'start', -.4)}${line(rate, R - 7, 22, size(rate, 19, 42), '#000', 'end', -.4)}${line(off, mid, 53, size(off, 30, 126), '#000', 'middle', -.8)}${line('판매가', X + 8, 89, 12, '#bbb', 'start', -.4)}${line(price, R - 7, 91, size(price, 19, 78), '#fff', 'end', -.5)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="${X}" width="${R - X}" height="61" rx="8" fill="#fff"/><rect x="${X + 1}" y="68" width="${R - X - 2}" height="31" rx="8" fill="none" stroke="#999" stroke-width="2"/>${line('당첨 시 할인', X + 8, 21, 14, '#000', 'start', -.4)}${line(rate, R - 7, 22, size(rate, 19, 42), '#000', 'end', -.4)}${line(off, mid, 53, size(off, 32, R - X - 7), '#000', 'middle', -.8)}${line('판매가', X + 8, 89, 12, '#bbb', 'start', -.4)}${line(price, R - 7, 91, size(price, 20, R - X - 55), '#fff', 'end', -.5)}</svg>`;
 };
-const strip = async (c, cut, priced) => {
+const strip = async (c, cut, priced, w) => {
   const layers = [];
-  if (cut) layers.push({ input: await car(cut, 158), left: 0, top: 0 });
-  if (priced) layers.push({ input: await png(Buffer.from(boxes(c))), left: 0, top: 0, blend: 'lighten' });
+  if (cut) layers.push({ input: await car(cut, w), left: 0, top: 0 });
+  if (priced) layers.push({ input: await png(Buffer.from(boxes(c, w + 8))), left: 0, top: 0, blend: 'lighten' });
   const all = await sharp({ create: { width: 300, height: 100, channels: 3, background: '#000' } }).composite(layers).png().toBuffer();
   return Promise.all([0, 100, 200].map(left => sharp(all).extract({ left, top: 0, width: 100, height: 100 }).png().toBuffer().then(png)));
 };
@@ -76,7 +77,8 @@ export async function make(info, t, cutFile) {
   const half = left => whole ? sharp(whole).extract({ left, top: 0, width: 100, height: 100 }).png().toBuffer().then(png) : blank(100, 100);
   const priced = c && Number.isFinite(c.rate) && Number.isFinite(c.price) && Number.isFinite(c.off);
   const all = { carL: await half(0), carR: await half(100), badge: priced ? await badge(c) : await blank(100, 100), gifts: await gifts(t.prize1, t.prize2) };
-  // carL, carR, badge는 0.3.0용이다. 0.4.0은 view1~3을 쓴다.
-  [all.view1, all.view2, all.view3] = await strip(c, whole && cutFile, priced);
+  // carL, carR, badge는 0.3.0용이다. 0.4.0은 카드에 view1~3, 펼친 화면에 wide1~3을 쓴다.
+  [all.view1, all.view2, all.view3] = await strip(c, whole && cutFile, priced, CARD);
+  [all.wide1, all.wide2, all.wide3] = await strip(c, whole && cutFile, priced, WIDE);
   return Object.fromEntries(Object.entries(all).map(([k, b]) => [k, b.toString('base64')]));
 }
