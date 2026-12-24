@@ -40,7 +40,7 @@ export async function car(file) {
 
 const won = n => Number(n).toLocaleString('en-US') + '만원';
 const size = (s, max, limit) => Math.min(max, Math.floor(limit / [...s].reduce((n, c) => n + (c.codePointAt(0) > 0x2e80 ? .88 : c === ',' ? .28 : .57), 0)));
-const line = (s, y, fs, fill, w = 800) => `<text x="50" y="${y}" font-size="${fs}" font-weight="${w}" fill="${fill}">${s}</text>`;
+const line = (s, y, fs, fill, w = 700) => `<text x="50" y="${y}" font-size="${fs}" font-weight="${w}" fill="${fill}">${s}</text>`;
 // 위쪽은 할인율과 할인 금액, 아래쪽은 당첨 구매가
 const badge = c => {
   const off = won(c.off), price = won(c.price);

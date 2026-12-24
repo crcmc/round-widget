@@ -93,4 +93,4 @@ export function texts(info, history, prizes, now) {
 }
 
 // 이미지를 다시 만들어야 하는지 판단하는 값
-export const imageKey = (info, t) => JSON.stringify([info.car?.photo ?? null, info.car?.rate ?? null, info.car?.price ?? null, info.car?.off ?? null, 'v2', !!t.prize1, !!t.prize2]);
+export const imageKey = (info, t) => JSON.stringify([info.car?.photo ?? null, info.car?.rate ?? null, info.car?.price ?? null, info.car?.off ?? null, 'v3', !!t.prize1, !!t.prize2]);
