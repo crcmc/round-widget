@@ -40,11 +40,11 @@ export async function car(file) {
 
 const won = n => Number(n).toLocaleString('en-US') + '만원';
 const size = (s, max, limit) => Math.min(max, Math.floor(limit / [...s].reduce((n, c) => n + (c.codePointAt(0) > 0x2e80 ? .88 : c === ',' ? .28 : .57), 0)));
-const line = (s, y, fs, fill, w = 700) => `<text x="50" y="${y}" font-size="${fs}" font-weight="${w}" fill="${fill}">${s}</text>`;
-// 위쪽은 할인율과 할인 금액, 아래쪽은 당첨 구매가
+const line = (s, x, y, fs, fill = '#000', anchor = 'middle', gap = 0) => `<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" fill="${fill}" text-anchor="${anchor}" letter-spacing="${gap}">${s}</text>`;
+// 위쪽은 '당첨 시 할인'과 할인율, 가운데는 할인 금액, 아래쪽은 당첨 구매가
 const badge = c => {
-  const off = won(c.off), price = won(c.price);
-  return png(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" text-anchor="middle"><rect x="1" y="1" width="98" height="98" rx="8" fill="none" stroke="#777" stroke-width="2"/><path d="M9 1H91a8 8 0 0 1 8 8V66H1V9a8 8 0 0 1 8-8Z" fill="#fff"/>${line(`${Number(c.rate)}% 할인`, 27, 22, '#000')}${line(off, 57, size(off, 26, 93), '#000')}${line(price, 90, size(price, 18, 84), '#fff', 700)}</svg>`));
+  const off = won(c.off), price = won(c.price), rate = `${Number(c.rate)}%`;
+  return png(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="1" y="1" width="98" height="98" rx="8" fill="none" stroke="#777" stroke-width="2"/><path d="M9 1H91a8 8 0 0 1 8 8V62H1V9a8 8 0 0 1 8-8Z" fill="#fff"/>${line('당첨 시 할인', 5, 21, 12, '#000', 'start', -.6)}${line(rate, 96, 21, size(rate, 15, 32), '#000', 'end', -.4)}${line(off, 50, 51, size(off, 25, 98), '#000', 'middle', -.8)}${line(price, 50, 88, size(price, 20, 88), '#fff')}</svg>`));
 };
 const gift = y => `<g transform="translate(3 ${y})" fill="#fff"><path d="M0 7H22V12H0Z"/><path d="M2 14H20V26H2Z"/><path d="M11 7C2 6 4-1 8 2 10 3 11 5 11 7 11 5 12 3 14 2 18-1 20 6 11 7Z" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 7H12V26H10Z" fill="#000"/></g>`;
 const gifts = (a, b) => png(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="60"><rect width="28" height="60"/>${a ? gift(1) : ''}${b ? gift(31) : ''}</svg>`));
