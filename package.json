@@ -1,0 +1,1 @@
+{"name":"round-widget","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","build":"node src/build.mjs"},"dependencies":{"sharp":"0.35.6"}}

@@ -1,0 +1,5 @@
+node_modules/
+site/
+work/
+Icon*
+.DS_Store
