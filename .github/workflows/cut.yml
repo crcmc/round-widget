@@ -1,0 +1,38 @@
+name: 차량 사진 배경 지우기
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 결과만 확인하고 적용하지 않기
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: cut
+  cancel-in-progress: true
+jobs:
+  cut:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: node src/cut.mjs ${{ inputs.test && 'test' || '' }}
+      - if: inputs.test
+        uses: actions/upload-artifact@v7
+        with: { name: cut, path: work/result.png, retention-days: 1 }
+      - if: ${{ !inputs.test }}
+        run: |
+          git add state.json images/car.png
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '차량 사진 배경 제거'
+          git pull --rebase
+          git push
+          gh workflow run update.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

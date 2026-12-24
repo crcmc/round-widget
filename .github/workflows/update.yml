@@ -6,13 +6,9 @@ on:
     branches: [main]
     paths: [prizes.json, 'src/**', '.github/workflows/update.yml']
   workflow_dispatch:
-    inputs:
-      test_cut:
-        description: 사진 배경 지우기만 시험
-        type: boolean
-        default: false
 permissions:
   contents: write
+  actions: write
   pages: write
   id-token: write
 concurrency:
@@ -20,12 +16,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    if: ${{ !inputs.test_cut }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       round: ${{ steps.read.outputs.round }}
-      os: ${{ steps.read.outputs.os }}
       redraw: ${{ steps.read.outputs.redraw }}
     steps:
       - uses: actions/checkout@v7
@@ -36,7 +30,7 @@ jobs:
         run: node src/build.mjs check
   build:
     needs: check
-    runs-on: ${{ needs.check.outputs.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
       name: github-pages
@@ -46,8 +40,12 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - if: needs.check.outputs.redraw == 'true'
-        run: npm ci --ignore-scripts
-      - run: node src/build.mjs build
+        run: |
+          npm ci --ignore-scripts
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+      - id: make
+        run: node src/build.mjs build
         env:
           ROUND: ${{ needs.check.outputs.round }}
       - uses: actions/upload-pages-artifact@v5
@@ -63,16 +61,8 @@ jobs:
           git commit -m '회차 정보 갱신'
           git pull --rebase
           git push
-  test-cut:
-    if: ${{ inputs.test_cut }}
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24 }
-      - run: npm ci --ignore-scripts
-      - run: node --input-type=module -e "import {cutout} from './src/images.mjs';import fs from 'node:fs';const ok=await cutout(JSON.parse(fs.readFileSync('state.json')).photo,'work/result.png');console.log('배경 제거 '+(ok?'성공':'실패'));process.exit(ok?0:1)"
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with: { name: cut, path: work/result.png, retention-days: 1 }
+      - name: 새 차량 사진의 배경 지우기 요청
+        if: steps.make.outputs.new_photo == 'true'
+        run: gh workflow run cut.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
